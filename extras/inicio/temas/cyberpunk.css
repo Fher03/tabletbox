@@ -1,0 +1,44 @@
+/* Cyberpunk: la misma estructura de Aurora con letra angular, esquinas cortadas y amarillo para lo activo */
+@font-face{font-family:CP;src:url(__FUENTE:chakra-300__) format("woff2");font-weight:100 300}
+@font-face{font-family:CP;src:url(__FUENTE:chakra-400__) format("woff2");font-weight:400 500}
+@font-face{font-family:CP;src:url(__FUENTE:chakra-600__) format("woff2");font-weight:600 800}
+.pic[data-tema=cyberpunk]{corner-shape:bevel;border-radius:1.6rem 0;--sel:#fcee0a}
+.pic[data-tema=cyberpunk] .aura,:root[data-tema=cyberpunk] body>.aura{background:radial-gradient(50% 74% at 6% 12%,oklch(.5 .24 358/.85),transparent),radial-gradient(48% 70% at 98% 92%,oklch(.6 .13 205/.8),transparent),radial-gradient(60% 60% at 58% 40%,oklch(.33 .15 300/.7),transparent)}
+.pic[data-tema=cyberpunk] circle{fill:#fcee0a}.pic[data-tema=cyberpunk] .lt{stroke:#fcee0a}
+:root[data-tema=cyberpunk]{
+ body{font-family:CP,SR,sans-serif;font-weight:400}h3,.big small{font-weight:400}.big small{text-shadow:none}
+ *,*::before,*::after{corner-shape:bevel}.pic:not([data-tema=cyberpunk]){corner-shape:round}
+ /* líneas de barrido, detrás del contenido */
+ body::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(#0000 0 .16rem,rgb(4 3 10/.42) .16rem .3rem)}
+ /* títulos de sección */
+ h4,h1,.name,.rest>p,#wrap>h2,#nav b,.sides h2,.m dfn{text-transform:uppercase;letter-spacing:.07em;font-weight:400}
+ h4,h1,.name,#wrap>h2,.sides h2{color:#5ff2ff}
+ /* cifras grandes con el color desalineado, como una pantalla mal calibrada */
+ #time,.big,.lim.main b{font-weight:300;letter-spacing:-.02em;text-shadow:.035em 0 rgb(255 30 100/.75),-.035em 0 rgb(0 225 255/.6)}
+ #time span{overflow-clip-margin:.4rem}
+ #names h2{font-weight:600;letter-spacing:-.01em}
+ /* paneles */
+ .k,.win,.app,.desk,.go2,.scr{border-radius:1.5rem 0}
+ .k,.win,.app,.desk,.go2{background:rgb(95 242 255/.075);box-shadow:inset 0 0 0 .07rem rgb(95 242 255/.34)}
+ .many .app{border-radius:.9rem 0}.zones span{border-radius:.9rem 0}
+ .scr{border-color:rgb(95 242 255/.3);border-radius:2rem 0}.ws{border-radius:.8rem 0}.ws.on{background:rgb(95 242 255/.2)}
+ .p,#queue button{border-radius:.9rem 0}
+ #join>div,#pick>div{border-radius:2.2rem 0;background:#120d1f;box-shadow:inset 0 0 0 .1rem rgb(255 45 110/.8),0 2rem 5rem -1rem rgb(0 0 0/.7)}
+ .desk.new{border:0}.desk:disabled{background:none}
+ .pill{border-radius:.95rem 0;border-color:rgb(95 242 255/.45)}
+ /* lo activo */
+ .solid,.win.foc,.app.sel,#play,.ghost{background:#fcee0a;color:var(--ink);border-color:transparent}.solid:active,#play:active{background:#fff}
+ .k{--on:#fcee0a}.k.hot{--on:var(--hot)}.k.on,.win.foc,.app.sel{box-shadow:none}.go2::before{background:#fcee0a}
+ .k.on small,.win.foc small,.app.sel small{color:#2b2806}.k.hot.on small{color:#3a0713}
+ .win.foc svg,.app.sel svg{color:var(--ink)}.k b,.win b,.desk p b{font-weight:400;letter-spacing:-.01em}
+ .ghost{border-radius:.9rem 0}#nav i.on{background:#fcee0a}#nav b{color:#fcee0a}#nav b.bad{color:var(--hot)}
+ /* reproductor: portada octagonal dentro del mismo anillo */
+ .c button,#play{border-radius:30%}#disc,#disc img{border-radius:29.3%}#queue img,#queue i{border-radius:.7rem 0}
+ input::-webkit-slider-runnable-track{background:linear-gradient(to right,#fcee0a var(--p),var(--l) var(--p))}input::-webkit-slider-thumb{background:#fcee0a}
+ .sw{border-radius:.8rem 0}.sw::after{border-radius:.6rem 0}[aria-checked=true] .sw{background:#fcee0a}
+ .lim u em::before{background:var(--hot);width:.24rem}
+ /* un parpadeo al llegar a la vista y al cambiar de canción */
+ body:not(.still):not(.calm) :is(#time,.big,.lim.main b),body:not(.calm) #names h2{animation:falla .52s steps(1) both}
+}
+@keyframes falla{0%{clip-path:inset(0 0 62% 0);transform:translateX(-.09em)}18%{clip-path:inset(48% 0 12% 0);transform:translateX(.12em)}36%{clip-path:inset(12% 0 40% 0);transform:translateX(-.05em)}52%{clip-path:inset(-20%);transform:translateX(.07em)}70%{clip-path:inset(70% 0 -10% 0);transform:none}84%,100%{clip-path:none;transform:none}}
+@media (prefers-reduced-motion:reduce){:root[data-tema=cyberpunk] :is(#time,.big,.lim.main b,#names h2){animation:none!important}}

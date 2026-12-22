@@ -1,0 +1,48 @@
+/* Jarvis: la misma estructura de Aurora como proyección holográfica; dorado solo para lo urgente */
+@font-face{font-family:JV;src:url(__FUENTE:saira__) format("woff2");font-weight:200 600}
+.pic[data-tema=jarvis]{border-radius:.3rem;--sel:#8cecff}
+.pic[data-tema=jarvis] .aura,:root[data-tema=jarvis] body>.aura{background:radial-gradient(62% 86% at 51% 47%,oklch(.43 .095 228/.95),transparent),radial-gradient(44% 60% at 100% 0,oklch(.36 .09 250/.8),transparent),radial-gradient(44% 60% at 0 100%,oklch(.34 .08 215/.8),transparent)}
+.pic[data-tema=jarvis] .lt{stroke:#8cecff}.pic[data-tema=jarvis] circle{fill:#e6fbff;stroke:#041824;stroke-width:1.1;r:5.2px}
+:root[data-tema=jarvis]{
+ --marca:linear-gradient(#8cecff,#8cecff);
+ body{font-family:JV,SR,sans-serif;font-weight:400}
+ h3,.big small{font-weight:400}
+ /* círculos de medición y retícula, detrás del contenido y centrados en el reloj */
+ body::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-radial-gradient(circle at 36.3rem calc(50vh - 2.7rem),#0000 0 5.900rem,rgb(140 236 255/.13) 5.950rem 6rem),linear-gradient(rgb(140 236 255/.05) .06rem,transparent .06rem) 0 0/3rem 3rem,linear-gradient(90deg,rgb(140 236 255/.05) .06rem,transparent .06rem) 0 0/3rem 3rem}
+ h4,h1,.name,.rest>p,#wrap>h2,#nav b,.sides h2,.m dfn{text-transform:uppercase;letter-spacing:.1em;font-weight:500}
+ h4,h1,.name,#wrap>h2,.sides h2,#nav b{color:#8cecff}h4,.name,#wrap>h2,.sides h2{font-size:1rem}.m dfn{font-size:.86rem}
+ #nav b{font-size:.94rem}#nav b.bad{color:var(--hot)}#nav i.on{background:#8cecff}
+ #time,.big,.lim.main b{font-weight:200;letter-spacing:-.025em}
+ /* paneles: vidrio oscuro con marcas en las cuatro esquinas */
+ .k,.win,.app,.desk,.go2{border-radius:.2rem;box-shadow:inset 0 0 0 .06rem rgb(140 236 255/.2);background:
+  var(--marca) 0 0/1.100rem .13rem,var(--marca) 0 0/.13rem 1.100rem,var(--marca) 100% 0/1.100rem .13rem,var(--marca) 100% 0/.13rem 1.100rem,
+  var(--marca) 0 100%/1.100rem .13rem,var(--marca) 0 100%/.13rem 1.100rem,var(--marca) 100% 100%/1.100rem .13rem,var(--marca) 100% 100%/.13rem 1.100rem,rgb(5 38 58/.62);background-repeat:no-repeat}
+ .zones{border-radius:.2rem}.zones span{border-radius:.15rem}.scr{border-radius:.3rem;border-color:rgb(140 236 255/.22)}.ws{border-radius:50%}.ws.on{background:rgb(140 236 255/.22)}
+ .p,#queue button{border-radius:.3rem}
+ #join>div,#pick>div{border-radius:.4rem;background:#052231;box-shadow:inset 0 0 0 .07rem rgb(140 236 255/.5),0 2rem 5rem -1rem rgb(0 8 14/.8)}
+ .desk.new{border:0}.desk:disabled{background:none}
+ .pill{border-radius:.3rem;border-color:rgb(140 236 255/.45)}
+ /* lo activo se enciende */
+ .solid,.win.foc,.app.sel,.ghost,.desk:active{background:linear-gradient(155deg,#dcfaff,#6fdcf6);color:var(--ink);border-color:transparent}.solid:active{background:#fff}
+ .k{--on:linear-gradient(155deg,#dcfaff,#6fdcf6)}.k.hot{--on:linear-gradient(155deg,#ffd992,#ffab33)}.k.on,.win.foc,.app.sel{box-shadow:none}.go2::before{background:linear-gradient(155deg,#dcfaff,#6fdcf6)}
+ .k.on small,.win.foc small,.app.sel small{color:#0b3a4b}.k.hot.on small{color:#4d2c00}.win.foc svg,.app.sel svg{color:var(--ink)}.ghost{border-radius:.3rem}
+ .k b,.win b,.desk p b{letter-spacing:-.015em}
+ /* reproductor: dos anillos giran entre la portada y el avance */
+ #disc img{width:18.800rem;height:18.800rem}
+ #dial::before,#dial::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;animation:giro 48s linear infinite}
+ #dial::before{width:23rem;height:23rem;margin:-12.100rem 0 0 -11.500rem;background:conic-gradient(#8cecff 0 62deg,#0000 0 80deg,rgb(140 236 255/.4) 0 171deg,#0000 0 188deg,#8cecff 0 200deg,#0000 0 214deg,rgb(140 236 255/.4) 0 318deg,#0000 0 360deg);mask:radial-gradient(closest-side,#0000 calc(100% - .32rem),#000 calc(100% - .28rem))}
+ #dial::after{width:21.100rem;height:21.100rem;margin:-11.150rem 0 0 -10.550rem;background:repeating-conic-gradient(rgb(140 236 255/.75) 0 .6deg,#0000 .6deg 4deg);mask:radial-gradient(closest-side,#0000 calc(100% - .62rem),#000 calc(100% - .58rem)),conic-gradient(#000 0 120deg,#0000 0 180deg,#000 0 300deg,#0000 0);mask-composite:intersect;animation-duration:80s;animation-direction:reverse}
+ .still #dial::before,.still #dial::after{animation-play-state:paused}.calm #dial::before,.calm #dial::after{animation:none}
+ #play{background:radial-gradient(closest-side,#f2fdff 0 58%,#0000 61% 70%,#8cecff 73% 82%,#0000 85% 93%,rgb(140 236 255/.6) 95%);color:var(--ink)}#play svg{width:1.600rem;height:1.600rem}#play:active{background:#fff}
+ #queue img,#queue i{border-radius:.25rem}
+ input::-webkit-slider-runnable-track{background:linear-gradient(to right,#8cecff var(--p),var(--l) var(--p))}input::-webkit-slider-thumb{background:#e6fbff}
+ .sw{border-radius:.4rem}.sw::after{border-radius:.25rem}[aria-checked=true] .sw{background:#8cecff}
+ .lim u em::before{background:var(--hot)}
+ /* al llegar, un barrido enciende la vista de arriba abajo */
+ body:not(.still):not(.calm)::before{content:"";position:absolute;z-index:3;left:0;right:0;top:0;height:.14rem;pointer-events:none;background:linear-gradient(90deg,#0000,#8cecff 25% 75%,#0000);animation:barrido .85s cubic-bezier(.5,0,.2,1) both}
+ body:not(.still):not(.calm) :is(#g,#top,#low,#list,#band,#acc,#th,aside,footer){animation:enciende .85s cubic-bezier(.5,0,.2,1)}
+}
+@keyframes giro{to{transform:rotate(360deg)}}
+@keyframes barrido{0%{transform:translateY(0);opacity:1}80%{opacity:1}100%{transform:translateY(100vh);opacity:0}}
+@keyframes enciende{0%{clip-path:inset(0 0 100% 0);opacity:.2}100%{clip-path:inset(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){:root[data-tema=jarvis] :is(body,#dial)::before,:root[data-tema=jarvis] #dial::after,:root[data-tema=jarvis] :is(#g,#top,#low,#list,#band,#acc,#th,aside,footer){animation:none!important}:root[data-tema=jarvis] body::before{content:none!important}}

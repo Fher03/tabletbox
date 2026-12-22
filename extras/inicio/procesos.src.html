@@ -1,0 +1,40 @@
+<style>
+/*BASE*/
+.aura{--a:200;--d1:55;--d2:-60;--ac:.115}
+body{display:grid;grid-template-rows:auto 7rem minmax(0,1fr) 3.2rem;gap:1.5rem;padding:2rem 2.5rem 3.8rem}
+header{display:flex;justify-content:space-between;align-items:flex-end}header p{font-size:1.06rem;color:var(--s);line-height:1.5;text-align:right}header p b{font-weight:400;color:var(--t)}
+.big{font-size:4.6rem;font-weight:200;letter-spacing:-.04em;line-height:.9;font-variant-numeric:normal}.big small{font-size:1.5rem;font-weight:300;letter-spacing:-.02em;color:var(--s);margin-left:.6rem}
+h1{font-size:1.12rem;font-weight:400;letter-spacing:0;margin-bottom:1rem}
+#band{position:relative;overflow:hidden;background:var(--l);-webkit-mask:repeating-linear-gradient(to right,#000 0 .14rem,transparent .14rem .42rem);mask:repeating-linear-gradient(to right,#000 0 .14rem,transparent .14rem .42rem)}
+#band i{position:absolute;inset:0;background:oklch(.82 .14 var(--k));transform-origin:0 100%;transform:translateX(var(--x,0)) scale(var(--w,0),1);transition:transform .9s var(--out),opacity .35s}#band i.rest{background:var(--s)}
+#band.pick i:not(.sel){opacity:.28}#band.pick i:not(.sel){transform:translateX(var(--x)) scale(var(--w),.55)}
+#list{display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:0 3rem;margin:0 -.8rem}
+.p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 1rem;align-items:center;padding:0 .8rem;border-radius:1.6rem;min-width:0;transition:background-color .3s}.p:active,.p.sel{background:rgb(var(--f)/.12)}
+.p::before{content:"";width:.7rem;height:.7rem;border-radius:50%;background:oklch(.82 .14 var(--k))}
+.p b{font-size:1.25rem;font-weight:400;letter-spacing:-.02em}.p span small{font-size:.94rem;color:var(--s);line-height:1.4}.p em{font-style:normal;font-size:1.7rem;font-weight:200;letter-spacing:-.03em;font-variant-numeric:normal}.p em small{font-size:.94rem;font-weight:300;letter-spacing:0;color:var(--s);margin-left:.3rem}
+.bar{display:flex;align-items:center;gap:.8rem}.bar output{flex:1;font-size:1rem;color:var(--s)}
+</style>
+<div class="aura"></div>
+<header><div><h1>Memoria en uso</h1><div class="big"><span id="u">–</span><small id="t"></small></div></div><p id="x"></p></header>
+<div id="band"></div><div id="list"></div>
+<div class="bar"><output id="msg" aria-live="polite"></output><button class="pill" id="go" hidden></button><button class="pill solid" id="kill" hidden></button></div>
+<script>
+/*BASEJS*/
+let M=null,sel=null,num=0;const gb=(m)=>(m/1024).toFixed(1),amt=(m)=>m>=1000?[gb(m),'GB']:[String(m),'MB'],seg=new Map(),card=new Map();
+// los números corren hasta su nuevo valor
+function count(n,to,f){const a=n.val??to,t0=performance.now();n.val=to;const id=n.run=(n.run||0)+1;if(calm.matches||a===to||!shown)return n.textContent=f(to);(function s(t){if(n.run!==id)return;const k=Math.min(1,(t-t0)/800),v=a+(to-a)*(1-Math.pow(1-k,4));n.textContent=f(v);if(k<1)requestAnimationFrame(s)})(t0)}
+function draw(){if(!M)return;const band=$('band');count($('u'),M.used,gb);$('t').textContent='de '+gb(M.total)+' GB';
+ const x=$('x');x.replaceChildren(el('b','',gb(M.total-M.used)+' GB'),' libres',el('br'),el('b','',gb(M.swap)+' GB'),' en swap');
+ const all=[...M.apps.map((a)=>({...a,k:a.n})),{n:'Sistema y otros',k:'*',mb:M.otros}];let at=0;const alive=new Set;
+ for(const a of all){alive.add(a.k);let s=seg.get(a.k);const nu=!s;if(nu){s=el('i',a.k==='*'?'rest':'');s.style.setProperty('--k',hueOf(a.n));s.style.setProperty('--x',at/M.total*100+'%');band.append(s);seg.set(a.k,s);s.offsetWidth}
+  s.style.setProperty('--x',at/M.total*100+'%');s.style.setProperty('--w',a.mb/M.total);s.classList.toggle('sel',a.k===sel);at+=a.mb}
+ for(const[k,s]of seg)if(!alive.has(k)){s.remove();seg.delete(k)}
+ if(sel&&!alive.has(sel))sel=null;band.classList.toggle('pick',!!sel);
+ slide(()=>[...$('list').children],()=>$('list').replaceChildren(...M.apps.map((a)=>{let c=card.get(a.n);if(!c){c=el('button','p');c.dataset.k=a.n;c.style.setProperty('--k',hueOf(a.n));const s=el('span');s.append(el('b','cut',a.n),el('small','cut'));const e=el('em');e.append(el('span'),el('small'));c.append(s,e);c.onclick=()=>{sel=sel===a.n?null:a.n;draw()};card.set(a.n,c)}
+  c.classList.toggle('sel',a.n===sel);c.setAttribute('aria-pressed',a.n===sel);c.querySelector('span small').textContent=a.c+(a.c===1?' proceso':' procesos')+(a.w&&a.w.length?', '+a.w.length+(a.w.length===1?' ventana':' ventanas'):'');const u=a.mb>=1000,e=c.querySelector('em');count(e.firstChild,a.mb,(v)=>u?gb(v):String(Math.round(v)));e.lastChild.textContent=u?'GB':'MB';return c})),{duration:700});
+ const a=M.apps.find((a)=>a.n===sel),w=a&&a.w||[];$('go').hidden=$('kill').hidden=!w.length;
+ $('msg').textContent=!a?'Toca un programa para ver su parte.':a.n+' usa '+Math.round(a.mb/M.total*100)+' % de la memoria.'+(w.length?'':' No tiene ventanas abiertas.');
+ if(w.length&&$('kill').dataset.n!==a.n+w){$('kill').dataset.n=a.n+w;$('go').textContent='Ir a '+a.n;$('go').onclick=()=>pb.run('win-ventana',w[0]);$('kill').textContent=w.length===1?'Cerrar ventana':'Cerrar sus '+w.length+' ventanas';twice($('kill'),'Toca otra vez para cerrar',()=>w.forEach((i,k)=>setTimeout(()=>pb.run('win-cerrar',i),k*450)))}}
+pushed('memoria',(m)=>{M=m;if(m)draw();else $('msg').textContent='La computadora no responde.'});
+const ask=()=>{if(shown)pb.run('at-procesos')};onShow.push(ask);setInterval(ask,30000);ask();
+</script>
