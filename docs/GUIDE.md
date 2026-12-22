@@ -68,6 +68,8 @@ output port. Missing integrations display their setup state. See the [setup and 
 
 In **Application mixer**, turn on **Let the phone choose each app's output**, then tap an app's current output to choose another. The row follows the outputs the app is actually using.
 
+To leave outputs out of the audio widgets' lists, untick them in **Settings › General › Control Deck** under **Audio outputs shown in PhoneBox** on the computer, then save. An output that is not connected now stays listed there, so it can be shown again. Nothing changes on the computer itself: a volume widget that follows the default output keeps working when that output is hidden, a widget the output was picked on still shows it, an app playing on it keeps its name in the **Application mixer**, and emergency mute still mutes every output.
+
 ## Pages & templates
 
 Every page is a 12 × 6 grid. Start a page from one of the 36 templates (or from scratch) and change anything.
@@ -842,9 +844,12 @@ section.
   when it rings over the panel (internet calls such as Telegram or WhatsApp; needs Notification access on the phone), keep the phone
   awake on the charger (or let it sleep when the computer is gone: [power standby](#power-standby)), open the
   panel when the phone is plugged in, which you can turn off for a phone you also
-  use for app testing; no root needed); on macOS, optionally follow the computer lock (sleep the phone on lock,
+  use for app testing; no root needed); on macOS and Linux, optionally follow the computer lock (sleep the phone on lock,
   wake it and open PhoneBox on unlock, with an ADB connection; phones secured by a PIN or password must be unlocked
-  manually). Lock sync needs the agent to run in the macOS GUI session; on Windows, optionally follow the computer's
+  manually). On macOS lock sync needs the agent to run in the GUI session; on Linux it reads `org.freedesktop.login1`
+  (`LockedHint`) and, where the compositor reports it (such as Hyprland `hyprctl monitors -j` or Sway
+  `swaymsg -t get_outputs`), monitor power-off (DPMS), acting only on the chosen USB phone (nothing when unplugged); on
+  Windows, optionally follow the computer's
   [lock, sleep and resume](#follow-the-computers-lock-sleep-and-resume-windows); [battery care](#rules);
   [AI agent permission prompts](#ai-agent-permission-prompts);
   phones (several at once, each with its own pages and home page); Wi-Fi & Tailscale; updates.
