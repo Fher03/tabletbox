@@ -1,0 +1,44 @@
+{
+  "_ayuda": "Cada tema cambia variables de base.css. 'matiz' (0 a 360) fija el color de la luz; sin él, sigue la portada que suena. Si existe temas/<id>.css, también cambia letra y formas.",
+  "temas": [
+    {
+      "id": "aurora",
+      "nombre": "Aurora",
+      "vars": {}
+    },
+    {
+      "id": "cyberpunk",
+      "nombre": "Cyberpunk",
+      "matiz": 106,
+      "vars": {
+        "--bg": "#07060d",
+        "--t": "#effcff",
+        "--s": "#a5c6d1",
+        "--l": "rgb(95 242 255/.24)",
+        "--f": "95 242 255",
+        "--ink": "#0b0a02",
+        "--litl": ".93",
+        "--litc": ".195",
+        "--lit": "#fcee0a",
+        "--hot": "#ff4d74"
+      }
+    },
+    {
+      "id": "jarvis",
+      "nombre": "Jarvis",
+      "matiz": 215,
+      "vars": {
+        "--bg": "#020c14",
+        "--t": "#ecfbff",
+        "--s": "#9fcbd9",
+        "--l": "rgb(140 236 255/.24)",
+        "--f": "140 236 255",
+        "--ink": "#02161f",
+        "--litl": ".89",
+        "--litc": ".095",
+        "--lit": "#8cecff",
+        "--hot": "#ffb547"
+      }
+    }
+  ]
+}

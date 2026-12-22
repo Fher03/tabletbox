@@ -1,0 +1,26 @@
+<style>
+/*BASE*/
+.aura{--a:320;--d1:-40;--d2:-100;--ac:.11}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2rem;padding:2.2rem 2.5rem 4.4rem}
+h2{font-size:1.12rem;font-weight:400;padding-bottom:1rem}
+#wrap{min-height:0;display:flex;flex-direction:column}#th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem 1.4rem;overflow-y:auto;scrollbar-width:none;align-content:start;padding:.3rem;margin:-.3rem}
+.o{display:block;transition:scale .5s var(--out)}.o:active{scale:.97}
+.pic{position:relative;height:13rem;border-radius:1.8rem;overflow:hidden;isolation:isolate;background:var(--bg);color:var(--t);display:block;outline:.16rem solid transparent;outline-offset:.2rem;transition:outline-color .35s}.o.on .pic{outline-color:var(--sel,var(--t))}
+.pic .aura{inset:0;animation:none}.pic svg{position:absolute;inset:0;margin:auto;width:10rem;height:10rem;stroke-width:.7}.pic .lt{stroke:oklch(var(--litl) var(--litc) var(--a))}.pic .dm{stroke:var(--l)}.pic circle{fill:var(--t);stroke:none}
+.o p{display:flex;justify-content:space-between;font-size:1.12rem;padding:.8rem .3rem 0}.o p span{color:var(--s);font-size:1rem}
+#an{display:flex;align-items:center;justify-content:space-between;width:100%;border-top:.07rem solid var(--l);padding-top:1.6rem}#an b{font-size:1.12rem;font-weight:400;display:block}#an small{font-size:1rem;color:var(--s);display:block;margin-top:.2rem}
+.sw{width:4.2rem;height:2.4rem;border-radius:2rem;background:var(--l);position:relative;transition:background-color .35s}.sw::after{content:"";position:absolute;left:.25rem;top:.25rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--t);transition:transform .5s var(--out),background-color .3s}
+[aria-checked=true] .sw{background:var(--t)}[aria-checked=true] .sw::after{transform:translateX(1.8rem);background:var(--ink)}
+</style>
+<div class="aura"></div>
+<div id="wrap"><h2>Tema</h2><div id="th"></div></div>
+<button id="an" role="switch"><span><b>Animaciones completas</b><small>Al apagarlas quedan solo fundidos suaves</small></span><span class="sw"></span></button>
+<script>
+/*BASEJS*/
+// Las muestras parten del tema original, no del que esté puesto.
+const BASEV=Object.fromEntries([...document.styleSheets].flatMap((s)=>[...s.cssRules]).filter((r)=>r.selectorText===':root').flatMap((r)=>[...r.style].filter((k)=>k.startsWith('--')&&k!=='--h').map((k)=>[k,r.style.getPropertyValue(k)])));
+let J=null;const ring=()=>{let a='',b='';for(let i=0;i<60;i++){const t=i/60*6.283-1.571,l=8.6+Math.abs(Math.sin(i*1.7)+Math.sin(i*.6))*.9,d=`M${12+Math.cos(t)*8} ${12+Math.sin(t)*8}L${12+Math.cos(t)*l} ${12+Math.sin(t)*l}`;i<24?a+=d:b+=d}return'<path class="dm" d="'+b+'"/><path class="lt" d="'+a+'"/><circle cx="12" cy="12" r="6.9"/>'};
+function draw(){if(!J)return;$('an').setAttribute('aria-checked',!J.calma);$('th').replaceChildren(...J.temas.map((t,i)=>{const b=el('button','o'+(t.id===J.tema?' on':'')),p=el('span','pic'),a=el('span','aura'),n=el('p');p.dataset.tema=t.id;for(const[k,v]of Object.entries({...BASEV,...t.vars}))p.style.setProperty(k,v);a.style.setProperty('--a',t.matiz??285);for(const k of['--d1','--d2','--ac','--al'])a.style.setProperty(k,t.vars[k]??BASEV[k]);p.append(a,svg(ring()));n.append(t.nombre||t.id);if(t.id===J.tema)n.append(el('span','','En uso'));b.append(p,n);b.setAttribute('aria-pressed',t.id===J.tema);b.onclick=()=>{J={...J,tema:t.id};draw();pb.run('aj-tema',i)};return b}))}
+pushed('ajustes',(d)=>{J=d&&{...d,temas:(d.temas||[]).map((t)=>({...t,vars:t.vars||{}}))};draw()});
+$('an').onclick=()=>{if(!J)return;J={...J,calma:!J.calma};draw();pb.run('aj-calma')};
+</script>
