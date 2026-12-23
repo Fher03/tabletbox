@@ -183,7 +183,7 @@ $('play').onclick=()=>{if(!S)return;S={...S,posMs:pos(),at:Date.now()+off,playin
 const nudge=(id,x)=>move($(id).firstElementChild,[{transform:'none'},{transform:`translateX(${x}rem)`,offset:.3},{transform:'none'}],{duration:380});
 $('next').onclick=()=>{dir=1;nudge('next',.35);pb.run('sp-next')};$('prev').onclick=()=>{dir=-1;nudge('prev',-.35);pb.run('sp-prev')};
 for(const k of['shuffle','like'])$(k).onclick=()=>{$(k).classList.toggle('on');pb.run('sp-'+k)};
-$('open').onclick=()=>{if(S&&S.open)return $('play').onclick();askAt=Date.now()+5000;openLabel();setTimeout(openLabel,5100);pb.run('sp-play')};
+$('open').onclick=()=>{if(S&&S.open)return $('play').onclick();askAt=Date.now()+5000;openLabel();setTimeout(openLabel,5100);pb.run('sp-abrir')};
 $('vol').oninput=(e)=>{volHold=Date.now()+1500;$('voln').textContent=e.target.value;fill(e.target);pb.run('sp-volume',+e.target.value)};
 /* buscar en la canción: se arrastra sobre el anillo, como una perilla */
 const D=$('dial'),spin=(e)=>{const b=$('disc').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;return{r:Math.hypot(x,y)/(b.width/2),f:((Math.atan2(y,x)/6.28318+1.25)%1)}};

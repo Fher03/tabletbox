@@ -28,7 +28,7 @@ with urllib.request.urlopen(API) as r:
 backup = home / f".config/PhoneBox/config.json.antes-inicio-{time.strftime('%Y%m%d-%H%M%S')}"
 shutil.copy2(home / ".config/PhoneBox/config.json", backup); os.chmod(backup, 0o600)
 cmd = str(dest / "puente.py")
-own = [("play", "Spotify: reproducir o pausar", None), ("next", "Spotify: siguiente", None), ("prev", "Spotify: anterior", None),
+own = [("abrir", "Spotify: abrir o seguir", None), ("play", "Spotify: reproducir o pausar", None), ("next", "Spotify: siguiente", None), ("prev", "Spotify: anterior", None),
        ("shuffle", "Spotify: aleatorio", None), ("repeat", "Spotify: repetir", None), ("like", "Spotify: me gusta", None),
        ("seek", "Spotify: posición", 86400), ("volume", "Spotify: volumen", 100), ("queue", "Spotify: tocar de la cola", 29)]
 desk = [("win-ventana", "Ventanas: ir a una", 999), ("win-mover", "Ventanas: mover", 999999), ("win-cambiar", "Ventanas: intercambiar dos", 999999),

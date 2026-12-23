@@ -15,11 +15,12 @@ PUSH = "http://127.0.0.1:8765/api/push/%s?ttl=90"
 LAUNCH = os.path.expanduser("~/.local/bin/spicetify-launch")
 SPOTIFY_APPS = os.path.expanduser("~/.local/share/flatpak/app/com.spotify.Client/current/active/files/extra/share/spotify/Apps")
 SPOTIFY = {"play", "next", "prev", "shuffle", "repeat", "like", "seek", "volume", "queue"}
-SIMPLE = {"play", "next", "prev", "shuffle", "repeat", "like",
+SIMPLE = {"abrir", "play", "next", "prev", "shuffle", "repeat", "like",
           "pantallas", "vpn", "cola", "grabar", "filtro", "junta", "mic", "captura", "procesos", "calma"}
 # ventana: id · nuevo: id*1000 + pantalla · mover: id*1000 + escritorio · cambiar, izquierda, derecha: id*1000 + id · claude: id de la sesión
 VALUED = {"seek": 86400, "volume": 100, "queue": 29, "ventana": 999, "mover": 999999, "cambiar": 999999, "izquierda": 999999, "derecha": 999999, "claude": 999, "nuevo": 999001, "cerrar": 999, "tema": 99}
 MAX_FRAME = 512 * 1024
+RENEW = 40  # segundos; menos de la mitad del ttl de PUSH
 
 
 def parse(words):
@@ -63,20 +64,26 @@ class Bridge:
             self.wake.set()
 
     async def pusher(self):
+        sent = {}  # cuándo se publicó cada dato
         while True:
             try:
-                await asyncio.wait_for(self.wake.wait(), 45)
+                await asyncio.wait_for(self.wake.wait(), RENEW / 4)
             except asyncio.TimeoutError:
-                self.dirty |= set(self.data)  # renueva los valores antes de que caduquen
+                pass
             self.wake.clear()
-            while self.dirty:
-                key = self.dirty.pop()
+            # cada dato se renueva por su propia edad: aunque otros cambien sin parar, ninguno caduca
+            now = time.monotonic()
+            for key in self.dirty | {k for k in self.data if now - sent.get(k, -RENEW) >= RENEW}:
+                self.dirty.discard(key)
                 try:
                     await asyncio.to_thread(self.post, key, json.dumps(self.data[key], ensure_ascii=False).encode())
+                    sent[key] = time.monotonic()
                 except OSError as e:
                     print("PhoneBox no responde:", e, flush=True)
                     self.dirty.add(key)
+                    self.wake.set()
                     await asyncio.sleep(3)
+                    break
 
     @staticmethod
     def post(key, body):
@@ -142,6 +149,14 @@ class Bridge:
     async def command(self, reader, writer):
         try:
             order = parse((await asyncio.wait_for(reader.readline(), 2)).decode("ascii", "replace").split())
+            if order and order[0] == "abrir":  # nunca pausa: si ya está abierto, solo vuelve a mostrarlo o sigue la música
+                state = self.state or {}
+                if state.get("open"):
+                    self.dirty.add("spotify")
+                    self.wake.set()
+                if state.get("playing"):
+                    return
+                order = "play", 0
             if order and order[0] not in SPOTIFY:
                 writer.close()
                 await self.desk.do(*order)
@@ -276,11 +291,19 @@ class Desk:
         names = ["Laptop" if m["name"].startswith("eDP") else "Monitor" for m in mons]
         self.b.put("ventanas", {"mon": [{"n": n, "ws": m["activeWorkspace"]["id"]} for n, m in zip(names, mons)], "w": shown})
 
+    async def session_env(self):
+        """El servicio arranca antes que Hyprland: toma el entorno de la sesión cuando ya existe, y otra vez si se reinicia."""
+        for line in (await run("systemctl", "--user", "show-environment", wait=4) or "").splitlines():
+            key, _, value = line.partition("=")
+            if key in ("HYPRLAND_INSTANCE_SIGNATURE", "WAYLAND_DISPLAY", "DISPLAY", "XDG_CURRENT_DESKTOP"):
+                os.environ[key] = value
+
     async def windows(self):
         """Escucha los eventos de Hyprland: la vista cambia en cuanto cambia el escritorio."""
-        path = os.path.join(self.RUN, "hypr", os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", ""), ".socket2.sock")
         wanted = ("openwindow", "closewindow", "movewindow", "activewindow", "windowtitle", "workspace", "focusedmon", "moveworkspace", "monitor", "fullscreen")
         while True:
+            await self.session_env()
+            path = os.path.join(self.RUN, "hypr", os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", ""), ".socket2.sock")
             try:
                 reader, writer = await asyncio.open_unix_connection(path)
                 await self.read_windows()
@@ -639,6 +662,8 @@ class Desk:
         folder = os.path.join((await run("xdg-user-dir", "VIDEOS") or os.path.expanduser("~/Vídeos")).strip(), "Grabaciones")
         os.makedirs(folder, exist_ok=True)
         await self.read_windows()
+        if not self.mons:
+            return self.say("Hyprland no respondió", True)
         screen = next((m["name"] for m in self.mons if m["focused"]), self.mons[0]["name"])
         path = os.path.join(folder, time.strftime("%Y-%m-%d %H.%M.%S.mp4"))
         await run("systemd-run", "--user", "--collect", "--quiet", "--unit=phonebox-grabacion", "-p", "KillSignal=SIGINT", "-p", "TimeoutStopSec=15",
